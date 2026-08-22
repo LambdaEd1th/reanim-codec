@@ -1,0 +1,26 @@
+[package]
+name = "reanim-codec"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["ed1th"]
+categories = ["encoding", "parser-implementations", "game-development"]
+keywords = ["popcap", "reanim", "animation", "plants-vs-zombies"]
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/LambdaEd1th/reanim-codec"
+description = "PopCap REANIM binary and Adobe XFL encoder/decoder"
+
+[dependencies]
+anyhow = "1"
+byteorder = "1.5"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+quick-xml = "0.41"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[package.metadata.docs.rs]
+all-features = true
