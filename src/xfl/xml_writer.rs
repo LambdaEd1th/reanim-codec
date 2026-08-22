@@ -36,13 +36,13 @@ impl<W: Write> XmlWriter<W> {
     }
 
     pub fn end_element(&mut self, name: &str) -> io::Result<()> {
-        if let Some(expected) = self.element_stack.pop() {
-            if expected != name {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    format!("Mismatched xml tags: expected {expected}, got {name}"),
-                ));
-            }
+        if let Some(expected) = self.element_stack.pop()
+            && expected != name
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("Mismatched xml tags: expected {expected}, got {name}"),
+            ));
         }
         self.writer
             .write_event(Event::End(BytesEnd::new(name)))

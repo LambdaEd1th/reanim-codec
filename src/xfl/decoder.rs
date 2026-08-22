@@ -118,14 +118,12 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             current_matrix = Some((a, b, c, d, tx, ty));
                         }
                     }
-                    b"Color" => {
-                        if in_symbol_instance {
-                            for attr in e.attributes() {
-                                let attr = attr?;
-                                if attr.key.as_ref() == b"alphaMultiplier" {
-                                    let val_str = std::str::from_utf8(&attr.value)?;
-                                    current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
-                                }
+                    b"Color" if in_symbol_instance => {
+                        for attr in e.attributes() {
+                            let attr = attr?;
+                            if attr.key.as_ref() == b"alphaMultiplier" {
+                                let val_str = std::str::from_utf8(&attr.value)?;
+                                current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
                             }
                         }
                     }
@@ -187,14 +185,12 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             current_matrix = Some((a, b, c, d, tx, ty));
                         }
                     }
-                    b"Color" => {
-                        if in_symbol_instance {
-                            for attr in e.attributes() {
-                                let attr = attr?;
-                                if attr.key.as_ref() == b"alphaMultiplier" {
-                                    let val_str = std::str::from_utf8(&attr.value)?;
-                                    current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
-                                }
+                    b"Color" if in_symbol_instance => {
+                        for attr in e.attributes() {
+                            let attr = attr?;
+                            if attr.key.as_ref() == b"alphaMultiplier" {
+                                let val_str = std::str::from_utf8(&attr.value)?;
+                                current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
                             }
                         }
                     }
@@ -271,11 +267,11 @@ fn convert_parsed_frames_to_transforms(frames: &[ParsedFrame]) -> Vec<ReanimTran
             let mut this_transform = ReanimTransform::default();
 
             if frame.library_item.is_some() || frame.matrix.is_some() {
-                if let Some(lib_name) = &frame.library_item {
-                    if temp_name != *lib_name {
-                        this_transform.i = Some(lib_name.to_string());
-                        temp_name = lib_name.to_string();
-                    }
+                if let Some(lib_name) = &frame.library_item
+                    && temp_name != *lib_name
+                {
+                    this_transform.i = Some(lib_name.to_string());
+                    temp_name = lib_name.to_string();
                 }
 
                 if let Some((a, b, c, d, tx, ty)) = frame.matrix {
@@ -333,11 +329,11 @@ fn convert_parsed_frames_to_transforms(frames: &[ParsedFrame]) -> Vec<ReanimTran
                     }
                 }
 
-                if let Some(alpha) = frame.alpha {
-                    if (default_transform.a.unwrap_or(1.0) - alpha).abs() > 0.001 {
-                        default_transform.a = Some(alpha);
-                        this_transform.a = Some(alpha);
-                    }
+                if let Some(alpha) = frame.alpha
+                    && (default_transform.a.unwrap_or(1.0) - alpha).abs() > 0.001
+                {
+                    default_transform.a = Some(alpha);
+                    this_transform.a = Some(alpha);
                 }
 
                 transforms.push(this_transform);
