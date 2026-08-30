@@ -41,40 +41,40 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
             Event::Start(ref e) => {
                 let name = e.name();
                 match name.as_ref() {
-                    b"DOMDocument" => {
+                    "DOMDocument" => {
                         in_dom_document = true;
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"frameRate" {
-                                let val = std::str::from_utf8(&attr.value)?;
+                            if attr.key.as_ref() == "frameRate" {
+                                let val = attr.value.as_ref();
                                 reanim.fps = val.parse().unwrap_or(30.0);
                             }
                         }
                     }
-                    b"DOMTimeline" => {
+                    "DOMTimeline" => {
                         // We do not need to track timelines natively when scraping timelines directly
                         // Sen does parse Animation timelines explicitly, but XFL uses default `animation`.
                     }
-                    b"layers" => in_layers = true,
-                    b"DOMLayer" => {
+                    "layers" => in_layers = true,
+                    "DOMLayer" => {
                         if in_layers {
                             let mut name_val = "Unknown".to_string();
                             for attr in e.attributes() {
                                 let attr = attr?;
-                                if attr.key.as_ref() == b"name" {
-                                    name_val = std::str::from_utf8(&attr.value)?.to_string();
+                                if attr.key.as_ref() == "name" {
+                                    name_val = attr.value.to_string();
                                 }
                             }
                             current_layer_name = name_val;
                             current_frames.clear();
                         }
                     }
-                    b"DOMFrame" => {
+                    "DOMFrame" => {
                         current_duration = 1;
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"duration" {
-                                let val = std::str::from_utf8(&attr.value)?;
+                            if attr.key.as_ref() == "duration" {
+                                let val = attr.value.as_ref();
                                 current_duration = val.parse().unwrap_or(1);
                             }
                         }
@@ -83,17 +83,16 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                         current_library_item = None;
                         current_alpha = None;
                     }
-                    b"DOMSymbolInstance" => {
+                    "DOMSymbolInstance" => {
                         in_symbol_instance = true;
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"libraryItemName" {
-                                current_library_item =
-                                    Some(std::str::from_utf8(&attr.value)?.to_string());
+                            if attr.key.as_ref() == "libraryItemName" {
+                                current_library_item = Some(attr.value.to_string());
                             }
                         }
                     }
-                    b"Matrix" => {
+                    "Matrix" => {
                         if in_symbol_instance {
                             let mut a = 1.0;
                             let mut b = 0.0;
@@ -103,26 +102,26 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             let mut ty = 0.0;
                             for attr in e.attributes() {
                                 let attr = attr?;
-                                let val_str = std::str::from_utf8(&attr.value)?;
+                                let val_str = attr.value.as_ref();
                                 let val = val_str.parse::<f64>().unwrap_or(0.0);
                                 match attr.key.as_ref() {
-                                    b"a" => a = val,
-                                    b"b" => b = val,
-                                    b"c" => c = val,
-                                    b"d" => d = val,
-                                    b"tx" => tx = val,
-                                    b"ty" => ty = val,
+                                    "a" => a = val,
+                                    "b" => b = val,
+                                    "c" => c = val,
+                                    "d" => d = val,
+                                    "tx" => tx = val,
+                                    "ty" => ty = val,
                                     _ => {}
                                 }
                             }
                             current_matrix = Some((a, b, c, d, tx, ty));
                         }
                     }
-                    b"Color" if in_symbol_instance => {
+                    "Color" if in_symbol_instance => {
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"alphaMultiplier" {
-                                let val_str = std::str::from_utf8(&attr.value)?;
+                            if attr.key.as_ref() == "alphaMultiplier" {
+                                let val_str = attr.value.as_ref();
                                 current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
                             }
                         }
@@ -133,13 +132,13 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
             Event::Empty(ref e) => {
                 let name = e.name();
                 match name.as_ref() {
-                    b"DOMFrame" => {
+                    "DOMFrame" => {
                         // Sometimes DOMFrame is empty if no elements.
                         current_duration = 1;
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"duration" {
-                                let val = std::str::from_utf8(&attr.value)?;
+                            if attr.key.as_ref() == "duration" {
+                                let val = attr.value.as_ref();
                                 current_duration = val.parse().unwrap_or(1);
                             }
                         }
@@ -150,17 +149,17 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             alpha: None,
                         });
                     }
-                    b"DOMSymbolInstance" => {
+                    "DOMSymbolInstance" => {
                         let mut lib_name = None;
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"libraryItemName" {
-                                lib_name = Some(std::str::from_utf8(&attr.value)?.to_string());
+                            if attr.key.as_ref() == "libraryItemName" {
+                                lib_name = Some(attr.value.to_string());
                             }
                         }
                         current_library_item = lib_name.clone();
                     }
-                    b"Matrix" => {
+                    "Matrix" => {
                         if in_symbol_instance {
                             let mut a = 1.0;
                             let mut b = 0.0;
@@ -170,26 +169,26 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             let mut ty = 0.0;
                             for attr in e.attributes() {
                                 let attr = attr?;
-                                let val_str = std::str::from_utf8(&attr.value)?;
+                                let val_str = attr.value.as_ref();
                                 let val = val_str.parse::<f64>().unwrap_or(0.0);
                                 match attr.key.as_ref() {
-                                    b"a" => a = val,
-                                    b"b" => b = val,
-                                    b"c" => c = val,
-                                    b"d" => d = val,
-                                    b"tx" => tx = val,
-                                    b"ty" => ty = val,
+                                    "a" => a = val,
+                                    "b" => b = val,
+                                    "c" => c = val,
+                                    "d" => d = val,
+                                    "tx" => tx = val,
+                                    "ty" => ty = val,
                                     _ => {}
                                 }
                             }
                             current_matrix = Some((a, b, c, d, tx, ty));
                         }
                     }
-                    b"Color" if in_symbol_instance => {
+                    "Color" if in_symbol_instance => {
                         for attr in e.attributes() {
                             let attr = attr?;
-                            if attr.key.as_ref() == b"alphaMultiplier" {
-                                let val_str = std::str::from_utf8(&attr.value)?;
+                            if attr.key.as_ref() == "alphaMultiplier" {
+                                let val_str = attr.value.as_ref();
                                 current_alpha = Some(val_str.parse::<f32>().unwrap_or(1.0));
                             }
                         }
@@ -200,15 +199,15 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
             Event::End(ref e) => {
                 let name = e.name();
                 match name.as_ref() {
-                    b"DOMDocument" => in_dom_document = false,
-                    b"layers" => in_layers = false,
-                    b"DOMLayer" => {
+                    "DOMDocument" => in_dom_document = false,
+                    "layers" => in_layers = false,
+                    "DOMLayer" => {
                         tracks.push(ReanimTrack {
                             name: current_layer_name.clone(),
                             transforms: convert_parsed_frames_to_transforms(&current_frames),
                         });
                     }
-                    b"DOMFrame" => {
+                    "DOMFrame" => {
                         current_frames.push(ParsedFrame {
                             duration: current_duration,
                             library_item: current_library_item.clone(),
@@ -216,7 +215,7 @@ pub fn decode_xfl(input_dir: &Path) -> Result<Reanim> {
                             alpha: current_alpha,
                         });
                     }
-                    b"DOMSymbolInstance" => in_symbol_instance = false,
+                    "DOMSymbolInstance" => in_symbol_instance = false,
                     _ => {}
                 }
             }
