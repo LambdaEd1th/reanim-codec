@@ -9,7 +9,7 @@ pub struct XmlWriter<W: Write> {
 
 impl<W: Write> XmlWriter<W> {
     pub fn new(writer: W) -> Self {
-        let x = Writer::new_with_indent(writer, b'\t', 1);
+        let x = Writer::new_with_indent(writer, '\t', 1);
         Self {
             writer: x,
             element_stack: Vec::new(),
