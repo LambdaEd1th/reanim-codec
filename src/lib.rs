@@ -1,4 +1,4 @@
-//! PopCap REANIM binary and Adobe XFL encoder/decoder.
+//! PopCap REANIM binary, XML and Adobe XFL encoder/decoder.
 
 #![forbid(unsafe_code)]
 
@@ -6,11 +6,16 @@ pub mod error;
 pub mod io;
 pub mod types;
 pub mod xfl;
+pub mod xml;
 
 pub use error::ReanimError;
-pub use io::{decode, decode_pc, decode_phone32, decode_phone64, decode_with_version, encode};
+pub use io::{
+    ReanimFormat, decode, decode_console, decode_pc, decode_phone32, decode_phone64,
+    decode_with_format, decode_with_version, encode, encode_with_format,
+};
 pub use types::{Reanim, ReanimTrack, ReanimTransform, ReanimVersion};
 pub use xfl::{decode_xfl, encode_xfl};
+pub use xml::{decode_xml, encode_xml};
 
 #[cfg(test)]
 mod tests {

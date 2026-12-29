@@ -40,4 +40,6 @@ pub enum ReanimVersion {
     PC = 1,
     Phone32 = 2,
     Phone64 = 3,
+    /// Big-endian layout shared by PS3 and Xbox 360.
+    Console = 4,
 }

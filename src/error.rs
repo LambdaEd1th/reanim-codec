@@ -3,6 +3,12 @@ use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum ReanimError {
+    #[error("Invalid REANIM XML: {0}")]
+    Xml(String),
+
+    #[error("Invalid REANIM XML: {0}")]
+    XmlReader(#[from] quick_xml::Error),
+
     #[error("I/O error: {0}")]
     Io(#[from] io::Error),
 
